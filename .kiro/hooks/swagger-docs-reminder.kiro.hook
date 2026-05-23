@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Swagger Docs Reminder",
+  "description": "Reminds the agent to review and update Swagger decorators (@ApiTags, @ApiResponse, @ApiProperty) when a controller or DTO file is edited. Non-blocking — suggests updates without interrupting the developer's workflow.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/**/*.controller.ts",
+      "src/**/*.dto.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A controller or DTO file was just edited. Please review the modified file and check whether the Swagger decorators are present and up to date:\n\n- For controllers: verify that `@ApiTags` is applied to the class and that each endpoint has an appropriate `@ApiResponse` or `@ApiOkResponse` decorator documenting the HTTP status codes and response shape.\n- For DTOs: verify that each property exposed in the API has an `@ApiProperty` decorator with an accurate description and example.\n\nIf any decorators are missing or outdated, suggest the necessary additions to the developer. This is a non-blocking review — only make suggestions, do not block or revert any changes."
+  }
+}

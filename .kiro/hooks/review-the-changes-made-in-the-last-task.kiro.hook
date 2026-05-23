@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "enabled": true,
+  "name": "Review the changes made in the last task.",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Check for:\n\n- NestJS architectural consistency.\n- Docker compatibility.\n- Simplicity and readability.\n- Unnecessary abstractions.\n- Missing documentation updates.\n- Missing environment variable documentation.\n- Potential TypeScript or linting issues.\n\nIf you find problems, suggest minimal fixes.\nDo not introduce unrelated improvements."
+  }
+}

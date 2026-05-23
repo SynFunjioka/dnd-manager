@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "enabled": true,
+  "name": "Update README on Docker or env changes",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "Dockerfile",
+      "docker-compose.yml",
+      ".env.example src/config/**"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Check whether the README needs to be updated based on the saved file.\n\nIf Docker commands, environment variables, or setup instructions changed, update the relevant README section.\n\nKeep the documentation concise and practical."
+  }
+}

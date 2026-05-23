@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "enabled": true,
+  "name": "Review DTOs",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/**/*.dto.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review this DTO.\n\nEnsure:\n\n- It uses class-validator decorators.\n- Optional fields are intentionally optional.\n- Names are clear.\n- Validation messages are useful only when necessary.\n- It does not contain business logic.\n\nSuggest or apply minimal improvements."
+  }
+}
