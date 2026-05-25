@@ -7,7 +7,7 @@ import { setupSwagger } from './docs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('/api')
+  app.setGlobalPrefix('api', { exclude: ['docs', 'docs-json'] });
 
   const configService = app.get(ConfigService);
 

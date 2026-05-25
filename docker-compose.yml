@@ -1,5 +1,6 @@
 services:
   api:
+    container_name: nest_api__dnd_manager
     build:
       context: .
       dockerfile: Dockerfile.dev
@@ -14,12 +15,14 @@ services:
         condition: service_healthy
 
   postgres:
+    container_name: postgresql__dnd_manager
     image: postgres:16-alpine
-    env_file: .env
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT:-5432}:${DB_PORT:-5432}"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

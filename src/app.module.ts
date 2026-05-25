@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validationSchema } from './config/validation.schema';
+import { DatabaseModule } from './database/database.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -9,6 +12,9 @@ import { HealthModule } from './modules/health/health.module';
       isGlobal: true,
       validationSchema,
     }),
+    DatabaseModule,
+    UsersModule,
+    AuthModule,
     HealthModule,
   ],
 })

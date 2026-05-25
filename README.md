@@ -23,15 +23,19 @@ Edit `.env` and fill in the required values (see [Environment Variables](#enviro
 
 All variables are validated at startup via Joi. The app will refuse to start if a required variable is missing.
 
-| Variable      | Type   | Required | Default       | Description                          |
-|---------------|--------|----------|---------------|--------------------------------------|
-| `NODE_ENV`    | string | No       | `development` | Runtime environment (`development`, `production`, `test`). Swagger UI is enabled only in `development` |
-| `PORT`        | number | No       | `3000`        | HTTP port the app listens on         |
-| `DB_HOST`     | string | Yes      | —             | PostgreSQL hostname                  |
-| `DB_PORT`     | number | No       | `5432`        | PostgreSQL port                      |
-| `DB_NAME`     | string | Yes      | —             | PostgreSQL database name             |
-| `DB_USER`     | string | Yes      | —             | PostgreSQL username                  |
-| `DB_PASSWORD` | string | Yes      | —             | PostgreSQL password                  |
+| Variable                 | Type   | Required | Default       | Description                          |
+|--------------------------|--------|----------|---------------|--------------------------------------|
+| `NODE_ENV`               | string | No       | `development` | Runtime environment (`development`, `production`, `test`). Swagger UI is enabled only in `development` |
+| `PORT`                   | number | No       | `3000`        | HTTP port the app listens on         |
+| `DB_HOST`                | string | Yes      | —             | PostgreSQL hostname                  |
+| `DB_PORT`                | number | No       | `5432`        | PostgreSQL port                      |
+| `DB_NAME`                | string | Yes      | —             | PostgreSQL database name             |
+| `DB_USER`                | string | Yes      | —             | PostgreSQL username                  |
+| `DB_PASSWORD`            | string | Yes      | —             | PostgreSQL password                  |
+| `JWT_SECRET`             | string | Yes      | —             | Secret used to sign access tokens    |
+| `JWT_REFRESH_SECRET`     | string | Yes      | —             | Secret used to sign refresh tokens   |
+| `JWT_EXPIRES_IN`         | string | No       | `15m`         | Access token lifetime (e.g. `15m`, `1h`) |
+| `JWT_REFRESH_EXPIRES_IN` | string | No       | `7d`          | Refresh token lifetime (e.g. `7d`, `30d`) |
 
 See `.env.example` for a ready-to-copy template with comments.
 
@@ -93,6 +97,16 @@ npm run test:cov
 npm run test:e2e
 ```
 
+## Seeding the Database
+
+Populates the database with test users. Safe to run multiple times — it is idempotent.
+
+```bash
+npm run seed
+```
+
+Do not run this in production. The seed script will abort if `NODE_ENV=production`.
+
 ## Project Structure
 
 ```
@@ -107,20 +121,40 @@ src/
 │   ├── exceptions/                  # Custom exception classes
 │   ├── filters/
 │   │   └── http-exception.filter.ts # Global filter — normalises all HTTP error responses
-│   ├── guards/                      # Auth and role guards
+│   ├── guards/
+│   │   └── jwt-auth.guard.ts        # JWT guard — protects routes, returns typed 401 errors
 │   ├── interceptors/                # Logging, transform, timeout interceptors
-│   ├── interfaces/                  # Shared TypeScript interfaces and types
+│   ├── interfaces/
+│   │   └── authenticated-request.interface.ts  # Express Request extended with req.user
 │   ├── pipes/                       # Custom validation/transform pipes
 │   └── utils/                       # Pure utility functions
 ├── modules/
-│   └── health/                      # Health check endpoint (GET /health)
-│       ├── health.controller.ts
-│       ├── health.module.ts
-│       └── health.service.ts
+│   ├── health/                      # Health check endpoint (GET /api/health)
+│   │   ├── health.controller.ts
+│   │   ├── health.module.ts
+│   │   └── health.service.ts
+│   ├── auth/                        # Authentication — register, login, refresh, logout, change-password
+│   │   ├── auth.controller.ts
+│   │   ├── auth.module.ts
+│   │   ├── auth.service.ts
+│   │   ├── dto/                     # RegisterDto, LoginDto, RefreshTokenDto, ChangePasswordDto, etc.
+│   │   ├── entities/
+│   │   │   └── refresh-token.entity.ts
+│   │   └── strategies/
+│   │       └── jwt.strategy.ts      # Passport JWT strategy — validates token and injects req.user
+│   └── users/                       # User profile — GET /api/users/me, PATCH /api/users/me
+│       ├── users.controller.ts
+│       ├── users.module.ts
+│       ├── users.service.ts
+│       ├── dto/                     # UserProfileDto, UpdateProfileDto
+│       └── entities/
+│           └── user.entity.ts
 ├── database/
-│   └── database.module.ts           # Database connection setup (scaffold — wire up TypeORM/Prisma here)
+│   ├── database.module.ts           # TypeORM async connection setup via ConfigService
+│   └── seeds/
+│       └── user.seed.ts             # Dev seed — creates 3 test users (run with npm run seed)
 └── docs/
-    └── swagger.ts                   # Swagger/OpenAPI setup — mounts /docs and /docs-json when NODE_ENV=development
+    └── swagger.ts                   # Swagger/OpenAPI setup — mounts /docs when NODE_ENV=development
 
 test/
 ├── app.e2e-spec.ts                  # E2E tests against the running app
