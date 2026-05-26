@@ -39,6 +39,8 @@ All variables are validated at startup via Joi. The app will refuse to start if 
 | `JWT_REFRESH_SECRET`     | string | Yes      | —             | Secret used to sign refresh tokens   |
 | `JWT_EXPIRES_IN`         | string | No       | `15m`         | Access token lifetime (e.g. `15m`, `1h`) |
 | `JWT_REFRESH_EXPIRES_IN` | string | No       | `7d`          | Refresh token lifetime (e.g. `7d`, `30d`) |
+| `THROTTLE_TTL_MS`        | number | No       | `60000`       | Global rate-limit window in milliseconds |
+| `THROTTLE_LIMIT`         | number | No       | `100`         | Max requests per IP for the global window |
 
 See `.env.example` for a ready-to-copy template with comments.
 
@@ -163,6 +165,12 @@ test/
 ├── app.e2e-spec.ts                  # E2E tests against the running app
 └── jest-e2e.json                    # Jest config for E2E tests
 ```
+
+Auth endpoints use stricter rate limits in addition to the global limit:
+- `POST /api/auth/register`: 5 requests / 10 minutes per IP
+- `POST /api/auth/login`: 5 requests / minute per IP
+- `POST /api/auth/refresh`: 12 requests / 5 minutes per IP
+- `PATCH /api/auth/change-password`: 5 requests / 15 minutes per IP
 
 ## Development Conventions
 
