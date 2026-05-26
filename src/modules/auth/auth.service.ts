@@ -11,7 +11,9 @@ import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { IsNull, Repository } from 'typeorm';
+import { v4 as uuidv4 } from 'uuid';
 
+import { TokenBlacklistService } from '../../redis/token-blacklist.service';
 import { UsersService } from '../users/users.service';
 import { AuthResponseDto } from './dto/auth-response.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
@@ -23,6 +25,12 @@ import { RefreshToken } from './entities/refresh-token.entity';
 
 const INVALID_CREDENTIALS_MSG = 'Credenciales inválidas';
 const BCRYPT_SALT_ROUNDS = 10;
+
+interface AccessTokenPayload {
+  sub: string;
+  jti: string;
+  exp: number;
+}
 
 @Injectable()
 export class AuthService {
@@ -36,6 +44,7 @@ export class AuthService {
     private readonly refreshTokenRepository: Repository<RefreshToken>,
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private readonly tokenBlacklist: TokenBlacklistService,
     configService: ConfigService,
   ) {
     this.jwtSecret = configService.getOrThrow<string>('JWT_SECRET');
@@ -144,7 +153,12 @@ export class AuthService {
     return tokens;
   }
 
-  async logout(userId: string): Promise<void> {
+  async logout(userId: string, accessToken?: string): Promise<void> {
+    // Blacklist the current access token so it cannot be reused until it expires
+    if (accessToken) {
+      await this.blacklistAccessToken(accessToken);
+    }
+
     await this.refreshTokenRepository
       .createQueryBuilder()
       .update(RefreshToken)
@@ -153,7 +167,7 @@ export class AuthService {
       .execute();
   }
 
-  async changePassword(userId: string, dto: ChangePasswordDto): Promise<void> {
+  async changePassword(userId: string, dto: ChangePasswordDto, accessToken?: string): Promise<void> {
     const user = await this.usersService.findById(userId);
 
     const currentPasswordValid = await bcrypt.compare(
@@ -174,14 +188,29 @@ export class AuthService {
     const newPasswordHash = await bcrypt.hash(dto.newPassword, BCRYPT_SALT_ROUNDS);
     await this.usersService.updatePasswordHash(userId, newPasswordHash);
 
-    // Revoke all active refresh tokens after password change (Req 8.1, 8.2)
-    await this.logout(userId);
+    // Revoke all active refresh tokens and blacklist the current access token
+    await this.logout(userId, accessToken);
+  }
+
+  private async blacklistAccessToken(accessToken: string): Promise<void> {
+    try {
+      const payload = this.jwtService.decode<AccessTokenPayload>(accessToken);
+      if (!payload?.jti || !payload?.exp) return;
+
+      const ttlSeconds = payload.exp - Math.floor(Date.now() / 1000);
+      await this.tokenBlacklist.blacklist(payload.jti, ttlSeconds);
+    } catch {
+      // If decoding fails, the token is already invalid — nothing to blacklist
+    }
   }
 
   private async signTokens(userId: string): Promise<TokensDto> {
+    const jti = uuidv4();
+
     const accessOptions: JwtSignOptions = {
       secret: this.jwtSecret,
       expiresIn: this.jwtExpiresIn as JwtSignOptions['expiresIn'],
+      jwtid: jti,
     };
     const refreshOptions: JwtSignOptions = {
       secret: this.jwtRefreshSecret,

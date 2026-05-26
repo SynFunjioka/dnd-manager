@@ -32,6 +32,9 @@ All variables are validated at startup via Joi. The app will refuse to start if 
 | `DB_NAME`                | string | Yes      | —             | PostgreSQL database name             |
 | `DB_USER`                | string | Yes      | —             | PostgreSQL username                  |
 | `DB_PASSWORD`            | string | Yes      | —             | PostgreSQL password                  |
+| `REDIS_HOST`             | string | Yes      | —             | Redis hostname                       |
+| `REDIS_PORT`             | number | No       | `6379`        | Redis port                           |
+| `REDIS_PASSWORD`         | string | No       | —             | Redis password (leave empty if none) |
 | `JWT_SECRET`             | string | Yes      | —             | Secret used to sign access tokens    |
 | `JWT_REFRESH_SECRET`     | string | Yes      | —             | Secret used to sign refresh tokens   |
 | `JWT_EXPIRES_IN`         | string | No       | `15m`         | Access token lifetime (e.g. `15m`, `1h`) |

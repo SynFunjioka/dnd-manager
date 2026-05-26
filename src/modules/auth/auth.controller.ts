@@ -66,8 +66,11 @@ export class AuthController {
   @ApiOperation({ summary: 'Logout and revoke all active refresh tokens' })
   @ApiResponse({ status: 200, description: 'Logged out successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async logout(@Request() req: AuthenticatedRequest): Promise<{ message: string }> {
-    await this.authService.logout(req.user.id);
+  async logout(
+    @Request() req: AuthenticatedRequest,
+  ): Promise<{ message: string }> {
+    const accessToken = this.extractBearerToken(req);
+    await this.authService.logout(req.user.id, accessToken);
     return { message: 'Sesión cerrada exitosamente' };
   }
 
@@ -83,7 +86,18 @@ export class AuthController {
     @Request() req: AuthenticatedRequest,
     @Body() dto: ChangePasswordDto,
   ): Promise<{ message: string }> {
-    await this.authService.changePassword(req.user.id, dto);
+    const accessToken = this.extractBearerToken(req);
+    await this.authService.changePassword(req.user.id, dto, accessToken);
     return { message: 'Contraseña actualizada exitosamente' };
+  }
+
+  private extractBearerToken(req: AuthenticatedRequest): string | undefined {
+    const authHeader = req.headers?.authorization;
+    if (!authHeader) return undefined;
+
+    const [scheme, token] = authHeader.split(' ');
+    if (scheme?.toLowerCase() !== 'bearer' || !token) return undefined;
+
+    return token;
   }
 }
