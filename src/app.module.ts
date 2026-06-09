@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { validationSchema } from './config/validation.schema';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CampaignInvitationsModule } from './modules/campaign-invitations/campaign-invitations.module';
 import { CampaignsModule } from './modules/campaigns/campaigns.module';
 import { CharactersModule } from './modules/characters/characters.module';
 import { HealthModule } from './modules/health/health.module';
@@ -35,6 +36,7 @@ import { RedisModule } from './redis/redis.module';
     UsersModule,
     AuthModule,
     CampaignsModule,
+    CampaignInvitationsModule,
     CharactersModule,
     HealthModule,
   ],
